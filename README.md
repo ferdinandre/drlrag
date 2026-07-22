@@ -9,17 +9,16 @@ embeddings and generation.
 
 What it does
 
-1. Ingest — reads PDF/TXT lecture files, splits them into overlapping
+1. Ingest: reads PDF/TXT lecture files, splits them into overlapping
    chunks, embeds each chunk, and stores them in a local vector database with
    source + page metadata. This only runs once, or if the corpus changes
-2. Retrieve — embeds the user's question and pulls the most similar chunks.
-3. Generate — feeds those chunks to an LLM with a prompt that forces it to
+2. Retrieve: embeds the user's question and pulls the most similar chunks.
+3. Generate: feeds those chunks to an LLM with a prompt that forces it to
    answer only from the retrieved context and to cite its sources.
-4. Evaluate — a small harness measures retrieval hit rate and answer
-   quality so changes can be measured, not guessed.
+4. Evaluate: a small harness measures retrieval hit rate and answer
+   quality so changes can be measured, not guessed. Could be imporved
 
 Architecture
-
 ```
 question
    │
@@ -28,28 +27,26 @@ question
    └──────────────────────────────────────────────────►  LLM (grounded prompt)
                                                           │
                                                           ▼
-                                              answer with [source, p.N] citations
+                                              answer with [source, p.N] citations ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎  ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ 
 ```
 
 | Component   | Choice                        | Why                                         |
 |-------------|-------------------------------|---------------------------------------------|
-| PDF parsing | `pypdf`                       | Pure-Python, no system deps                 |
 | Chunking    | char window + overlap         | Keeps facts whole across chunk boundaries   |
 | Embeddings  | OpenAI `text-embedding-3-small` | Cheap, solid quality for text             |
 | Vector store| Chroma (persistent, on disk)  | Zero-setup, survives restarts               |
 | Generation  | OpenAI `gpt-4o-mini`          | Fast and cheap; provider-swappable          |
-| UI          | Streamlit                     | Clean chat UI with no frontend code         |
 
 Design decisions worth calling out
 
 - Source citations are first-class. Every chunk carries its filename and
-  page, so answers can point back to the slide they came from. This is what
-  makes RAG trustworthy versus a plain chatbot.
+  page, so answers can point back to the slide they came from. This makes
+  it easier to identify hallucinations.
 - Grounded prompting. The system prompt instructs the model to answer only
-  from context and to say "I don't know" when the context lacks the answer —
+  from context and to say "I don't know" when the context lacks the answer
   reducing hallucination.
-- Provider-agnostic boundary. Generation is isolated in `src/generate.py`;
-  switching from OpenAI to Anthropic is a localized change, not a rewrite.
+- Provider-agnostic boundary. Generation is isolated in `src/generate.py`,
+  switching from OpenAI to Anthropic or smth else is a localized change, not a rewrite.
 - `eval/` reports retrieval hit@k separately
   from answer quality, so a regression in either is visible.
 
