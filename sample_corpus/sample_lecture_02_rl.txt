@@ -1,0 +1,22 @@
+Lecture 2: Reinforcement Learning
+
+Reinforcement learning studies how an agent should take actions in an
+environment to maximise cumulative reward. Unlike supervised learning, there
+are no labelled correct answers; the agent learns from a scalar reward signal
+that indicates how good its actions were.
+
+The reward signal is central: it defines the goal of the agent. The agent's
+objective is to maximise expected cumulative reward over time, often discounted
+so that sooner rewards are worth more than later ones. Designing a good reward
+function is one of the hardest parts of applying reinforcement learning in
+practice.
+
+On-policy methods learn the value of the policy that the agent is currently
+following and improving. Off-policy methods learn about one policy (the target
+policy) while following a different policy (the behaviour policy). Off-policy
+learning is more flexible because it can reuse data collected by other policies,
+but it can be less stable.
+
+Exploration versus exploitation is a core dilemma: the agent must exploit known
+rewarding actions while also exploring uncertain actions that might turn out to
+be better.

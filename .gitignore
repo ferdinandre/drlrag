@@ -1,0 +1,11 @@
+# the actual lecture pdfs
+corpus/*
+
+chroma_db/
+
+.env
+
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What is the bias-variance tradeoff?",
+    "expected_source": "sample_lecture_01_ml_basics.txt",
+    "answer_must_mention": ["bias", "variance"]
+  },
+  {
+    "question": "What does the learning rate control in gradient descent?",
+    "expected_source": "sample_lecture_01_ml_basics.txt",
+    "answer_must_mention": ["step", "learning rate"]
+  },
+  {
+    "question": "What is the difference between on-policy and off-policy reinforcement learning?",
+    "expected_source": "sample_lecture_02_rl.txt",
+    "answer_must_mention": ["on-policy", "off-policy"]
+  },
+  {
+    "question": "What is the role of the reward signal in reinforcement learning?",
+    "expected_source": "sample_lecture_02_rl.txt",
+    "answer_must_mention": ["reward"]
+  }
+]

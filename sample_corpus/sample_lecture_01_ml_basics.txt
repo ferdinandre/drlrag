@@ -1,0 +1,20 @@
+Lecture 1: Machine Learning Basics
+
+Supervised learning learns a mapping from inputs to outputs using labelled
+examples. The goal is to generalise to unseen data, not to memorise the
+training set.
+
+The bias-variance tradeoff describes a fundamental tension in model fitting.
+A model with high bias is too simple and underfits the data, missing real
+structure. A model with high variance is too complex and overfits, capturing
+noise as if it were signal. Reducing one tends to increase the other, so the
+goal is to find the sweet spot that minimises total error on unseen data.
+
+Gradient descent is an optimisation algorithm that iteratively adjusts model
+parameters to reduce a loss function. The learning rate controls the size of
+each step taken in the direction of the negative gradient. If the learning
+rate is too large, training can diverge; if it is too small, training is slow
+and may get stuck.
+
+Regularisation techniques such as L1 and L2 penalties discourage overly
+complex models and help control variance, improving generalisation.

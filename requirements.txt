@@ -1,0 +1,5 @@
+openai>=1.30
+chromadb>=0.5
+pypdf>=4.0
+streamlit>=1.35
+python-dotenv>=1.0
