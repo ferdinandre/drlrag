@@ -5,13 +5,20 @@ question, calls the pipeline, and shows the answer plus the exact sources it
 was grounded in — so during a demo you can point at where every answer came
 from."""
 import streamlit as st
-
+import cv2
 from src.rag import answer_question
 
-st.set_page_config(page_title="Lecture RAG", page_icon="🎓")
-st.title("Lectures")
-st.caption("Ask a question about the lecture material. Answers are grounded in "
-           "the source slides and cite where they came from.")
+st.set_page_config(page_title="CargoNET Chatbot", page_icon="📦", layout="wide")
+st.title("Cargonet chatbot")
+st.caption("Ask any question about cargonet")
+
+image = cv2.imread("cargonet_logo.webp")
+rgb_image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+st.image(rgb_image)
+
+header = cv2.imread("Header-cargoNET.webp")
+rgb_header = cv2.cvtColor(header, cv2.COLOR_RGB2BGR)
+st.image(rgb_header)
 
 if "history" not in st.session_state:
     st.session_state.history = []
@@ -24,11 +31,10 @@ for turn in st.session_state.history:
             with st.expander("Sources used"):
                 for s in turn["sources"]:
                     st.markdown(
-                        f"**{s['source']}, p.{s['page']}** "
-                        f"(distance {s['distance']:.3f})\n\n> {s['text'][:300]}…"
+                        f"**{s['source']}"
                     )
 
-question = st.chat_input("e.g. What is the bias-variance tradeoff?")
+question = st.chat_input("")
 if question:
     st.session_state.history.append({"role": "user", "content": question})
     with st.chat_message("user"):
@@ -41,8 +47,7 @@ if question:
         with st.expander("Sources used"):
             for s in hits:
                 st.markdown(
-                    f"**{s['source']}, p.{s['page']}** "
-                    f"(distance {s['distance']:.3f})\n\n> {s['text'][:300]}…"
+                    f"**{s['source']}** "
                 )
 
     st.session_state.history.append(

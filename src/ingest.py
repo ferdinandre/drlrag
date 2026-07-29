@@ -24,13 +24,12 @@ import tempfile
 import subprocess
 from pathlib import Path
 
-# ---- optional deps: fail loudly only when actually needed --------------------
 try:
     import openpyxl
 except ImportError:
     openpyxl = None
 try:
-    import docx  # python-docx
+    import docx
 except ImportError:
     docx = None
 try:
@@ -40,25 +39,23 @@ except ImportError:
     Image = None
     pytesseract = None
 try:
-    from pyOneNote.OneDocument import OneDocment  # note: library's own spelling
+    from pyOneNote.OneDocument import OneDocment
 except ImportError:
     OneDocment = None
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".emf", ".wmf"}
-MIN_OCR_CHARS = 3          # ignore OCR output shorter than this (noise)
-OCR_ENABLED = True         # flip to False to skip screenshots entirely (faster/cheaper)
+MIN_OCR_CHARS = 3
+OCR_ENABLED = True
 
 
-# ==============================================================================
 # OCR helper
-# ==============================================================================
 def ocr_image(img_bytes: bytes) -> str:
     """Best-effort OCR. Returns '' on any failure so one bad image can't kill a run."""
     if not (OCR_ENABLED and Image and pytesseract):
         return ""
     try:
         img = Image.open(io.BytesIO(img_bytes))
-        # EMF/WMF (common in pasted Office screenshots) aren't readable by PIL; skip them.
+        # EMF/WMF (common in pasted Office screenshots) aren't readable by PIL, we have to skip them
         if img.format in (None, "WMF", "EMF"):
             return ""
         text = pytesseract.image_to_string(img)
@@ -81,14 +78,11 @@ def _images_from_office_zip(file_bytes: bytes, media_prefix: str) -> list[bytes]
     return out
 
 
-# ==============================================================================
-# Per-format extractors  ->  each returns a single plain-text string
-# ==============================================================================
 def extract_xlsx(file_bytes: bytes) -> str:
     if openpyxl is None:
         return ""
     parts = []
-    # data_only=True -> cached computed values instead of formula strings.
+    # data_only=True -> no formulas
     try:
         wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True, read_only=True)
     except Exception:
@@ -197,15 +191,7 @@ def _quit_word():
 
 
 def _doc_to_docx_bytes(doc_bytes: bytes) -> bytes | None:
-    """Convert legacy .doc bytes to .docx bytes.
-
-    Primary : Microsoft Word via win32com directly -- uses whatever pywin32 is
-              already in your environment (no version pin, unlike doc2docx).
-    Fallback: headless LibreOffice -- cross-platform, no Word needed; used
-              automatically if win32com/Word is unavailable (e.g. a Linux box)
-              or the Word conversion fails.
-    Returns None if both routes fail.
-    """
+    #Convert legacy .doc bytes to .docx bytes.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         src = os.path.abspath(os.path.join(tmp, "in.doc"))
         dst = os.path.abspath(os.path.join(tmp, "in.docx"))
